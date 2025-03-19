@@ -83,14 +83,14 @@ class GinLoginHooks {
     }
 
     if (!$themeUseDefaultIcon && !empty($themeIconPath)) {
-      $variables['icon_path'] = $this->fileUrlGenerator->generateAbsoluteString($themeIconPath);
+      $variables['icon_path'] = $this->fileUrlGenerator->generateString($themeIconPath);
     }
 
     $configData = $config->get();
 
     if (isset($configData['logo']) && $configData['logo']['use_default'] == "0") {
       if (isset($configData['logo']['path']) && !empty($configData['logo']['path'])) {
-        $variables['icon_path'] = $this->fileUrlGenerator->generateAbsoluteString($configData['logo']['path']);
+        $variables['icon_path'] = $this->fileUrlGenerator->generateString($configData['logo']['path']);
       }
     }
 
