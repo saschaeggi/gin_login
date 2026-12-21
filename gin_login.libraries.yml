@@ -6,4 +6,6 @@ wallpaper:
   js:
     dist/js/wallpaper.js: { minified: false }
   dependencies:
+    - core/drupal
+    - core/drupalSettings
     - core/once
