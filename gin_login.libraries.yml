@@ -1,7 +1,7 @@
 login:
   css:
     theme:
-      dist/css/login.css: { minified: false, weight: -99 }
+      dist/css/login.css: { minified: false }
 wallpaper:
   js:
     dist/js/wallpaper.js: { minified: false }

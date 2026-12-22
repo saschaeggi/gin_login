@@ -2,6 +2,7 @@
 
 namespace Drupal\gin_login\Form;
 
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\File\Exception\FileException;
 use Drupal\Core\File\FileSystemInterface;
@@ -9,6 +10,8 @@ use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteBuilderInterface;
 use Drupal\Core\StreamWrapper\StreamWrapperManager;
+use Drupal\file\FileInterface;
+use Drupal\file\Upload\ManagedFileElementHelper;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -172,7 +175,7 @@ class GinLoginConfigurationForm extends ConfigFormBase {
     if ($moduleHandler->moduleExists('file')) {
       // Check for a new uploaded logo.
       if (isset($form['logo'])) {
-        $file = _file_save_upload_from_form($form['logo']['settings']['logo_upload'], $form_state, 0);
+        $file = $this->saveFileUpload($form['logo']['settings']['logo_upload'], $form_state);
         if ($file) {
           // Put the temporary file in form_values so we can save it on submit.
           $form_state->setValue('logo_upload', $file);
@@ -193,7 +196,7 @@ class GinLoginConfigurationForm extends ConfigFormBase {
 
       // Check for a new uploaded Brand Image.
       if (isset($form['brand_image'])) {
-        $file = _file_save_upload_from_form($form['brand_image']['settings']['brand_image_upload'], $form_state, 0);
+        $file = $this->saveFileUpload($form['brand_image']['settings']['brand_image_upload'], $form_state);
         if ($file) {
           // Put the temporary file in form_values so we can save it on submit.
           $form_state->setValue('brand_image_upload', $file);
@@ -278,6 +281,29 @@ class GinLoginConfigurationForm extends ConfigFormBase {
     $config->save();
     // Rebuild the router.
     $this->routeBuilder->rebuild();
+  }
+
+  /**
+   * Saves the file uploaded through a file element as a temporary file.
+   *
+   * @param array $element
+   *   The file element.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The current state of the form.
+   *
+   * @return \Drupal\file\FileInterface|false|null
+   *   The file entity, FALSE if the upload failed, or NULL if nothing was
+   *   uploaded.
+   */
+  protected function saveFileUpload(array $element, FormStateInterface $form_state): FileInterface|false|null {
+    return DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '11.5.0',
+      // The service only exists since Drupal 11.5, so it can't be injected.
+      // @phpstan-ignore globalDrupalDependencyInjection.useDependencyInjection
+      fn () => \Drupal::service(ManagedFileElementHelper::class)->saveFileUploads($element, $form_state, 0),
+      fn () => _file_save_upload_from_form($element, $form_state, 0),
+    );
   }
 
   /**
