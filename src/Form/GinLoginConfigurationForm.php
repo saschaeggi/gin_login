@@ -88,7 +88,6 @@ class GinLoginConfigurationForm extends ConfigFormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
     $config = $this->config('gin_login.settings');
-    $default_scheme = $this->config('system.file')->get('default_scheme');
     $form['logo'] = [
       '#type' => 'details',
       '#title' => $this->t('Logo'),
@@ -113,7 +112,7 @@ class GinLoginConfigurationForm extends ConfigFormBase {
     $form['logo']['settings']['logo_path'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Path to custom logo'),
-      '#default_value' => $config->get('logo.path') ? str_replace($default_scheme . '://', "", $config->get('logo.path')) : '',
+      '#default_value' => $config->get('logo.path') ? str_replace('public://', "", $config->get('logo.path')) : '',
     ];
     $form['logo']['settings']['logo_upload'] = [
       '#type' => 'file',
@@ -149,7 +148,7 @@ class GinLoginConfigurationForm extends ConfigFormBase {
     $form['brand_image']['settings']['brand_image_path'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Path to custom image'),
-      '#default_value' => $config->get('brand_image.path') ? str_replace($default_scheme . '://', "", $config->get('brand_image.path')) : '',
+      '#default_value' => $config->get('brand_image.path') ? str_replace('public://', "", $config->get('brand_image.path')) : '',
     ];
     $form['brand_image']['settings']['brand_image_upload'] = [
       '#type' => 'file',
@@ -225,11 +224,12 @@ class GinLoginConfigurationForm extends ConfigFormBase {
     parent::submitForm($form, $form_state);
     $values = $form_state->getValues();
     $file_system = $this->fileSystem;
-    $default_scheme = $this->config('system.file')->get('default_scheme');
     $config = $this->config('gin_login.settings');
+    // Anonymous visitors of the login pages need the logo and the wallpaper,
+    // so they are always public, whatever the default file scheme is.
     try {
       if (!empty($values['logo_upload'])) {
-        $filename = $file_system->copy($values['logo_upload']->getFileUri(), $default_scheme . '://');
+        $filename = $file_system->copy($values['logo_upload']->getFileUri(), 'public://');
         $values['default_logo'] = 0;
         $values['logo_path'] = $filename;
       }
@@ -240,7 +240,7 @@ class GinLoginConfigurationForm extends ConfigFormBase {
 
     try {
       if (!empty($values['brand_image_upload'])) {
-        $filename = $file_system->copy($values['brand_image_upload']->getFileUri(), $default_scheme . '://');
+        $filename = $file_system->copy($values['brand_image_upload']->getFileUri(), 'public://');
         $values['default_brand_image'] = 0;
         $values['brand_image_path'] = $filename;
       }

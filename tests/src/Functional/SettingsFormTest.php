@@ -34,6 +34,23 @@ final class SettingsFormTest extends BrowserTestBase {
    * Tests that an uploaded logo is saved and stored in the settings.
    */
   public function testLogoUpload(): void {
+    $this->assertLogoUploadIsPublic();
+  }
+
+  /**
+   * Tests that an uploaded logo stays public with a private default scheme.
+   *
+   * Anonymous visitors of the login pages must be able to download the logo.
+   */
+  public function testLogoUploadWithPrivateDefaultScheme(): void {
+    $this->config('system.file')->set('default_scheme', 'private')->save();
+    $this->assertLogoUploadIsPublic();
+  }
+
+  /**
+   * Uploads a logo and asserts that it is stored as a public file.
+   */
+  private function assertLogoUploadIsPublic(): void {
     $this->drupalLogin($this->drupalCreateUser(['administer site configuration']));
 
     $image = $this->getTestFiles('image')[0];
@@ -46,7 +63,7 @@ final class SettingsFormTest extends BrowserTestBase {
 
     $logo = $this->config('gin_login.settings')->get('logo');
     $this->assertFalse((bool) $logo['use_default']);
-    // The form copies the upload into the default files directory.
+    // The form copies the upload into the public files directory.
     $this->assertStringStartsWith('public://', $logo['path']);
     $this->assertFileEquals($image->uri, $logo['path']);
   }
