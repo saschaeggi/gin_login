@@ -6,7 +6,6 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Theme\ThemeNegotiatorInterface;
 use Drupal\gin_login\Services\GinLoginRouteService;
-use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Contains \Drupal\gin_login\Theme\ThemeNegotiator.
@@ -24,13 +23,6 @@ class ThemeNegotiator implements ThemeNegotiatorInterface {
   protected ConfigFactoryInterface $configFactory;
 
   /**
-   * The request stack.
-   *
-   * @var \Symfony\Component\HttpFoundation\RequestStack
-   */
-  protected RequestStack $requestStack;
-
-  /**
    * The Gin Login Route Service.
    *
    * @var \Drupal\gin_login\Services\GinLoginRouteService
@@ -42,14 +34,11 @@ class ThemeNegotiator implements ThemeNegotiatorInterface {
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
    *   The config factory interface.
-   * @param \Symfony\Component\HttpFoundation\RequestStack $requestStack
-   *   The current request stack.
    * @param \Drupal\gin_login\Services\GinLoginRouteService $ginLoginRouteService
    *   The Gin Login Route Service.
    */
-  public function __construct(ConfigFactoryInterface $configFactory, RequestStack $requestStack, GinLoginRouteService $ginLoginRouteService) {
+  public function __construct(ConfigFactoryInterface $configFactory, GinLoginRouteService $ginLoginRouteService) {
     $this->configFactory = $configFactory;
-    $this->requestStack = $requestStack;
     $this->ginLoginRouteService = $ginLoginRouteService;
   }
 
@@ -89,14 +78,7 @@ class ThemeNegotiator implements ThemeNegotiatorInterface {
    *   Returns Boolean or String.
    */
   private function negotiateRoute(RouteMatchInterface $route_match) {
-    $route_definitions = $this->ginLoginRouteService->getLoginRouteDefinitions();
-    $route_name = $route_match->getRouteName() ?? '';
-    $request_route = $this->requestStack->getCurrentRequest()?->attributes->get('_route') ?? '';
-
-    if (
-      array_key_exists($route_name, $route_definitions) ||
-      array_key_exists($request_route, $route_definitions)
-    ) {
+    if ($this->ginLoginRouteService->isLoginPage($route_match)) {
       return $this->configFactory->get('system.theme')->get('admin');
     }
 

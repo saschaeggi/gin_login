@@ -70,6 +70,23 @@ final class DefaultAdminTest extends BrowserTestBase {
   }
 
   /**
+   * Tests the access denied page of a Gin Login route.
+   *
+   * Core renders the 403 page in a sub-request for the system.403 route, but
+   * it is still shown for the Gin Login route of the main request.
+   */
+  public function testAccessDeniedPage(): void {
+    $this->config('user.settings')->set('register', 'admin_only')->save();
+
+    $this->drupalGet('user/register');
+    $assert_session = $this->assertSession();
+    $assert_session->statusCodeEquals(403);
+    $this->assertGinLoginPage();
+    $assert_session->elementExists('css', 'body.gin-login');
+    $assert_session->elementExists('css', 'link[rel="stylesheet"][href*="gin_login/dist/css/login.css"]');
+  }
+
+  /**
    * Asserts that the current page uses the Gin Login page template.
    */
   private function assertGinLoginPage(): void {

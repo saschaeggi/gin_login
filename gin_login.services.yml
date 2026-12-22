@@ -3,7 +3,6 @@ services:
     class: Drupal\gin_login\Theme\ThemeNegotiator
     arguments:
       - '@config.factory'
-      - '@request_stack'
       - '@gin_login.route'
     tags:
       - { name: theme_negotiator, priority: 1000 }
@@ -11,6 +10,9 @@ services:
     class: Drupal\gin_login\Services\GinLoginRouteService
     arguments:
       - '@module_handler'
+      - '@request_stack'
+      - '@current_route_match'
+  Drupal\gin_login\Services\GinLoginRouteService: '@gin_login.route'
 
   Drupal\gin_login\Hook\GinLoginHooks:
     class: Drupal\gin_login\Hook\GinLoginHooks

@@ -205,14 +205,7 @@ function gin_login_theme_suggestions_page_alter(array &$suggestions, array $vari
  * Helper function to check if we're on the right paths.
  */
 function _gin_login__check_path() {
-  // Get path from Route.
-  $route = \Drupal::routeMatch()->getRouteName() ?? '';
-  $route_definitions = \Drupal::service('gin_login.route')->getLoginRouteDefinitions();
-
-  if (array_key_exists($route, $route_definitions)) {
-    return TRUE;
-  }
-  return FALSE;
+  return \Drupal::service('gin_login.route')->isLoginPage();
 }
 
 /**

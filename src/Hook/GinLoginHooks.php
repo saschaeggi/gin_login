@@ -6,9 +6,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\DependencyInjection\ClassResolverInterface;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Hook\Attribute\Hook;
-use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Theme\ThemeManagerInterface;
 use Drupal\gin\GinSettings;
+use Drupal\gin_login\Services\GinLoginRouteService;
 
 /**
  * Hook implementations for gin_login.
@@ -24,8 +24,8 @@ class GinLoginHooks {
    *   The theme manager.
    * @param \Drupal\Core\File\FileUrlGeneratorInterface $fileUrlGenerator
    *   The file URL generator.
-   * @param \Drupal\Core\Routing\RouteMatchInterface $routeMatch
-   *   The current route match.
+   * @param \Drupal\gin_login\Services\GinLoginRouteService $ginLoginRouteService
+   *   The Gin Login route service.
    * @param \Drupal\Core\DependencyInjection\ClassResolverInterface $classResolver
    *   The class resolver.
    */
@@ -33,7 +33,7 @@ class GinLoginHooks {
     protected ConfigFactoryInterface $configFactory,
     protected ThemeManagerInterface $themeManager,
     protected FileUrlGeneratorInterface $fileUrlGenerator,
-    protected RouteMatchInterface $routeMatch,
+    protected GinLoginRouteService $ginLoginRouteService,
     protected ClassResolverInterface $classResolver,
   ) {}
 
@@ -117,26 +117,9 @@ class GinLoginHooks {
       return;
     }
 
-    // Get path from Route.
-    $route = $this->routeMatch->getRouteName();
-
-    switch ($route) {
-      case 'user.login':
-        $suggestions[] = 'page__user__login';
-        break;
-
-      case 'user.pass':
-      case 'user.reset.form':
-        $suggestions[] = 'page__user__password';
-        break;
-
-      case 'user.register':
-        $suggestions[] = 'page__user__register';
-        break;
-
-      case 'user.logout.confirm':
-        $suggestions[] = 'page__user__logout_confirm';
-        break;
+    $route = $this->ginLoginRouteService->getCurrentLoginRouteName();
+    if ($route !== NULL) {
+      $suggestions[] = $this->ginLoginRouteService->getLoginRouteDefinitions()[$route]['page'];
     }
   }
 
