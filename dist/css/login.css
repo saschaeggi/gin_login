@@ -243,6 +243,10 @@ body.gin-login .user-login-form .form-actions {
   display: block;
   margin-bottom: 0;
 }
+body.gin-login .captcha {
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
 body.gin-login .page-wrapper {
   margin-top: 0;
 }

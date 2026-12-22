@@ -202,6 +202,13 @@ body.gin-login {
     }
   }
 
+  // A CAPTCHA has a field's space above and below it: its margins merge with
+  // the field's before it and the actions' after it.
+  .captcha {
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
   .page-wrapper {
     margin-top: 0;
   }
