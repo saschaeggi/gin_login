@@ -50,12 +50,10 @@ function gin_login_page_attachments_alter(&$page) {
       $page['#attached']['drupalSettings']['gin']['highcontrastmode_class'] = 'gin--high-contrast-mode';
     }
 
-    /** @var \Symfony\Component\HttpFoundation\Request $origin_url */
-    $origin_url = \Drupal::request()->getSchemeAndHttpHost() . \Drupal::request()->getBaseUrl();
-
-    // Expose Gin Login settings to JS.
+    // Expose Gin Login settings to JS. The root-relative path keeps working
+    // when a reverse proxy serves the site under another host.
     $path = \Drupal::service('extension.list.module')->getPath('gin_login');
-    $page['#attached']['drupalSettings']['gin_login']['path'] = $origin_url . '/' . $path;
+    $page['#attached']['drupalSettings']['gin_login']['path'] = base_path() . $path;
 
     // Add login library.
     $page['#attached']['library'][] = 'gin_login/login';
