@@ -58,8 +58,9 @@ function gin_login_page_attachments_alter(&$page) {
     // Add login library.
     $page['#attached']['library'][] = 'gin_login/login';
 
-    // Add wallpaper library if no custom wallpaper is set.
-    if ($configData['brand_image']['use_default'] != "0") {
+    // Add wallpaper library if no custom wallpaper is set. Without a stored
+    // setting, the default wallpaper is used.
+    if (($configData['brand_image']['use_default'] ?? TRUE) != "0") {
       $page['#attached']['library'][] = 'gin_login/wallpaper';
     }
   }
