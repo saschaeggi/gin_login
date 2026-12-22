@@ -83,6 +83,13 @@ body.gin-login {
         display: flex;
         flex-grow: 1;
         flex-basis: 40%;
+        // Keep the wallpaper at the viewport height while a long form
+        // scrolls, instead of stretching it to the height of the form.
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        height: 100dvh;
       }
 
       @media (min-width: $breakpointLg) {
